@@ -42,7 +42,7 @@
   "reveal": { "my_stage": 1, "their_stage": 1, "my_consent": false, "their_consent": false,
               "early_request_from_me": false, "early_request_from_them": false },
   "compatibility": 41, "last_message": Message | null, "created_at": "…",
-  "opener_hint": "You just played Overcooked 2 together. Rematch?" }   // 🆕 null після першого повідомлення
+  "opener_hint": "You just played Overcooked 2 together. Rematch?" }   // null після першого повідомлення (US-15)
 ```
 
 ---
@@ -197,7 +197,7 @@
 |---|---|---|---|---|---|
 | GET | `/conversations/{id}/messages` | `before?: datetime`, `limit? (1–100, за замовчуванням 50)` | `200 [Message]` хронологічно; `Message = {id, conversation_id, sender_id, body, created_at}` | `403 NOT_YOUR_CONVERSATION`, `403 BLOCKED`, `404 CONVERSATION_NOT_FOUND` | ✅ |
 | POST | `/conversations/{id}/messages` | `{body}` (1–2000 після обрізання) | `201 Message`; обом WS `message.new`. Основний шлях — WS `message.send`, це HTTP-фолбек | `422 EMPTY_MESSAGE`, `422 MESSAGE_TOO_LONG`, `403 BLOCKED` | ✅ |
-| — | `Match.opener_hint` | — | Рядок з назвою спільної гри (`post_game`) або спільної улюбленої гри з ДНК (`mutual_like`); `null` після першого повідомлення | | 🆕 |
+| — | `Match.opener_hint` | — | Рядок з назвою гри з останньої **зарахованої** спільної гри пари; якщо такої немає — спільна улюблена гра з ДНК (за алфавітом, щоб обоє бачили однакову); якщо й такої немає — загальна фраза. `null`, щойно в розмові є хоч одне повідомлення. Приходить у `GET /matches`, `GET /matches/{id}` і WS `match.new` | | ✅ |
 
 ## Крок 6. Показує фото
 
@@ -266,6 +266,6 @@
 | US-12 | `POST /events/{id}/feedback` → `match.new`, `GET /matches` | ✅ |
 | US-13 | `GET /discover`, `POST /swipes` | ✅, ✏️ без фото |
 | US-14 | `GET`/`POST /conversations/{id}/messages`, WS `message.send` | ✅ |
-| US-15 | `Match.opener_hint` | 🆕 |
+| US-15 | `Match.opener_hint` | ✅ |
 | US-16 | `GET /photos/{user_id}`, WS `reveal.updated` | 🆕 |
 | US-17 | `POST /matches/{id}/reveal/consent` | ✅ |

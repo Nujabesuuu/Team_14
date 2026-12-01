@@ -172,6 +172,8 @@ export interface Match {
   compatibility: number
   last_message: Message | null
   created_at: string
+  /** US-15: a ready first line about the game they share; null once either of them has written. */
+  opener_hint: string | null
 }
 
 export interface DiscoverCard {

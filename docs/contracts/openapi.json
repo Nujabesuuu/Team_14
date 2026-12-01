@@ -2207,6 +2207,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "opener_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opener Hint"
           }
         },
         "type": "object",
