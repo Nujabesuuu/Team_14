@@ -1,11 +1,17 @@
 import os
+import tempfile
 from collections.abc import AsyncIterator
 from datetime import date
+from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-os.environ["DATABASE_URL"] = "sqlite+aiosqlite://"
+# A real SQLite file, not ":memory:". The in-memory DB has one shared connection, so two "simultaneous" requests
+# in a concurrency test run inside one transaction, which never happens in the app. A file gives each session its
+# own connection and SQLite's real one-writer-at-a-time locking.
+_TEST_DB = Path(tempfile.mkdtemp(prefix="teamate-tests-")) / "test.db"
+os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_TEST_DB}"
 os.environ["MEDIA_DIR"] = "./.test-media"
 
 from app.core.db import Base, engine  # noqa: E402
@@ -16,9 +22,8 @@ from app.main import app  # noqa: E402
 async def _fresh_schema() -> AsyncIterator[None]:
     from app import models  # noqa: F401
 
-    # A new in-memory DB and connection per test. The single StaticPool connection otherwise outlives the test's
-    # event loop, and the first test that makes two requests wait on it (concurrency tests) binds its lock to
-    # that loop: "Lock is bound to a different event loop" in a later test.
+    # Fresh connections per test: pooled ones would otherwise outlive the test's event loop
+    # ("Lock is bound to a different event loop" in a later test).
     await engine.dispose()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
