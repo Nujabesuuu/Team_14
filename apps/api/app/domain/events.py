@@ -7,6 +7,7 @@ State machine:
 A finished event is "counted" (US-07) when it lasted >= 15 min and two participants confirmed it.
 """
 
+import uuid
 from datetime import datetime, timedelta
 from typing import Literal
 
@@ -93,3 +94,9 @@ def auto_finish_due(status: EventStatus, started_at: datetime | None, now: datet
 def game_counts(started_at: datetime, finished_at: datetime, confirmations: int) -> bool:
     """BR-11: 14:59 of play is not a game, even if everyone confirms; one confirmation is never enough."""
     return finished_at - started_at >= MIN_PLAY and confirmations >= MIN_CONFIRMATIONS
+
+
+def leaves_after_block(*, host_id: uuid.UUID, blocker_id: uuid.UUID, blocked_id: uuid.UUID) -> uuid.UUID:
+    """Who steps out of an upcoming event both people joined (BR-22): the blocked person, unless they host it.
+    A host cannot leave their own event, so then the person who blocked them leaves instead."""
+    return blocker_id if host_id == blocked_id else blocked_id

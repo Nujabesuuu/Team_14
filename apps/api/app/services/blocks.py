@@ -33,3 +33,9 @@ async def block_user(session: AsyncSession, blocker_id: uuid.UUID, blocked_id: u
     if existing is None:
         session.add(Block(blocker_id=blocker_id, blocked_id=blocked_id))
         await session.commit()
+
+    # Imported here: the events service already depends on this module for blocked_ids.
+    from app.services.events import broadcast, separate_after_block
+
+    for event in await separate_after_block(session, blocker_id, blocked_id):
+        await broadcast(session, event)

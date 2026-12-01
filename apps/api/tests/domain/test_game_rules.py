@@ -97,3 +97,13 @@ def test_auto_finish_only_for_running_events(status, started_at):
 def test_start_time_in_past(starts_at, in_past):
     """US-19 Scenario: Час початку в минулому (BR-06)."""
     assert d.starts_in_past(starts_at, T0) is in_past
+
+
+def test_who_leaves_a_shared_upcoming_event_after_a_block():
+    import uuid
+
+    host, blocker, blocked = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    assert d.leaves_after_block(host_id=host, blocker_id=blocker, blocked_id=blocked) == blocked
+    # The host cannot be taken out of their own event, so the person who blocked them steps out instead.
+    assert d.leaves_after_block(host_id=blocked, blocker_id=blocker, blocked_id=blocked) == blocker
+    assert d.leaves_after_block(host_id=blocker, blocker_id=blocker, blocked_id=blocked) == blocked
