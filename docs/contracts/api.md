@@ -32,7 +32,7 @@
 { "id": "uuid", "host": PublicUser, "game": Game, "kind": "squad", "title": "Duo to Diamond tonight",
   "starts_at": "…", "max_slots": 2, "status": "open", "participants": [PublicUser],
   "is_host": true, "is_participant": true, "created_at": "…",
-  "is_official": false,           // 🆕 Teamate Night
+  "is_official": false,           // Teamate Night (US-05)
   "started_at": null, "finished_at": null, "counted_at": null,   // ✅ КТ6 (US-07)
   "confirmations": 0, "confirmed_by_me": false,                 // ✅ КТ6
   "feedback_closes_at": null }                                  // ✅ КТ6: counted_at + 24 год
@@ -88,7 +88,7 @@
 
 | Метод | Шлях | Параметри | Успіх | Помилки | Статус |
 |---|---|---|---|---|---|
-| GET | `/events` | `game_id?`, `kind?`, `status?`, `mine?=true` | `200 [Event]`: спершу сьогоднішні, далі найближчі; без минулих; без івентів людей, з якими є блокування; Game Date лише для 18+ з «Побаченням». 🆕 `is_official` івенти позначені | | ✅ |
+| GET | `/events` | `game_id?`, `kind?`, `status?`, `mine?=true` | `200 [Event]`: за замовчуванням сьогоднішні й пізніші `open`/`full` плюс `in_progress`, найближчі зверху; з `mine=true` — усі мої, останні зверху; без івентів людей, з якими є блокування; Game Date лише для 18+ з «Побаченням». `is_official = true` — Teamate Night, офіційний вечір команди (ставить лише seed, ендпоінта для цього немає) | | ✅ |
 | GET | `/events/{id}` | — | `200 Event` | `404 EVENT_NOT_FOUND` | ✅ |
 
 ### US-19 · Створити івент
@@ -255,7 +255,7 @@
 | US-18 | `PUT /me {avatar_key}` | ✅, ✏️ default `duelist` |
 | US-03 | `PUT /me {modes}` | ✅ |
 | US-04 | `POST /me/photo`, `GET /photos/{user_id}` | ✏️ 🆕 |
-| US-05 | `GET /events`, `GET /events/{id}` | ✅, 🆕 `is_official` |
+| US-05 | `GET /events`, `GET /events/{id}` | ✅ |
 | US-06 | `POST /events/{id}/join`, `/leave` | ✅ |
 | US-19 | `POST /events` | ✅, `STARTS_IN_PAST` (КТ6) |
 | US-07 | `/start`, `/finish`, `/cancel`, `POST /events/{id}/confirm` | ✅ (КТ6) |

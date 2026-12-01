@@ -111,6 +111,8 @@ export interface Event {
   starts_at: string
   max_slots: number
   status: EventStatus
+  /** US-05: a Teamate Night hosted by the team. */
+  is_official: boolean
   participants: PublicUser[]
   is_host: boolean
   is_participant: boolean

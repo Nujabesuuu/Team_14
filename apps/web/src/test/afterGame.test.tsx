@@ -32,6 +32,7 @@ const finished = (over: Partial<Event> = {}, playedMs = 45 * MIN): Event => ({
   host: olena,
   game: { id: 'g1', name: 'Overcooked 2', slug: 'overcooked-2', is_chill: true } as Event['game'],
   kind: 'squad',
+  is_official: false,
   title: 'Overcooked 2 for two',
   starts_at: new Date(START).toISOString(),
   max_slots: 2,

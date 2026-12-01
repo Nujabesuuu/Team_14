@@ -162,6 +162,7 @@ export function EventDetail() {
         <Panel ghost tone="paper">
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
             <Chip tone="blood">{STATUS_LABEL[status]}</Chip>
+            {event.is_official && <Chip tone="outline" style={{ color: 'var(--ink)', borderColor: 'var(--ink)' }}>Teamate Night · hosted by the team</Chip>}
             {event.counted_at && <Chip tone="gold">Counted</Chip>}
             {isDate && <Chip tone="gold">2 seats</Chip>}
           </div>

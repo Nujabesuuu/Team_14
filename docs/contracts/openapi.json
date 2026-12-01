@@ -1939,6 +1939,10 @@
           "status": {
             "$ref": "#/components/schemas/EventStatus"
           },
+          "is_official": {
+            "type": "boolean",
+            "title": "Is Official"
+          },
           "participants": {
             "items": {
               "$ref": "#/components/schemas/PublicUser"
@@ -2026,6 +2030,7 @@
           "starts_at",
           "max_slots",
           "status",
+          "is_official",
           "participants",
           "is_host",
           "is_participant",

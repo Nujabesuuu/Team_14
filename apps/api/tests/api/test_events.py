@@ -128,3 +128,36 @@ async def test_a_new_profile_wears_the_duelist_mask(client, make_user):
     """BR-04: «маска за замовчуванням duelist» (G-02)."""
     _, h = await make_user()
     assert (await client.get("/me", headers=h)).json()["profile"]["avatar_key"] == "duelist"
+
+
+# --- US-05: Teamate Nights ---
+
+
+async def test_seed_schedules_two_teamate_nights_hosted_by_the_team(client):
+    """«Двічі на тиждень у стрічці є офіційний Teamate Night, який веде хтось із команди» (рішення 3 після КТ2)."""
+    from app.seed import seed
+
+    await seed()
+    login = await client.post("/auth/login", json={"email": "user01@teamate.dev", "password": "demo1234"})
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    nights = [e for e in (await client.get("/events", headers=headers)).json() if e["is_official"]]
+    assert len(nights) == 2
+    assert {n["host"]["display_name"] for n in nights} == {"Iryna"}  # mod@teamate.dev, a team member
+    assert all("Teamate Night" in n["title"] for n in nights)
+
+
+async def test_a_player_cannot_make_their_own_event_official(client, make_user):
+    games = await seed_games()
+    _, h = await make_user()
+    r = await client.post(
+        "/events",
+        headers=h,
+        json={
+            "game_id": str(games["valorant"].id),
+            "title": "Totally official",
+            "starts_at": "2030-01-01T20:00:00Z",
+            "is_official": True,
+        },
+    )
+    assert r.status_code == 201 and r.json()["is_official"] is False

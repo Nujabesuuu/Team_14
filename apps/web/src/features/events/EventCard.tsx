@@ -55,6 +55,7 @@ export function EventCard({ event, index = 0 }: { event: Event; index?: number }
             <Chip tone="paper" style={{ background: event.game.cover_color, color: '#fff', borderColor: event.game.cover_color }}>
               {event.game.name}
             </Chip>
+            {event.is_official && <Chip tone="blood">Teamate Night</Chip>}
             {isDate && <Chip tone="gold">Game date</Chip>}
             {event.status !== 'open' && <Chip tone="blood">{STATUS_LABEL[event.status]}</Chip>}
           </div>

@@ -109,7 +109,7 @@ erDiagram
 | `starts_at` | timestamptz | NN | | Не в минулому на момент створення (G-07, КТ6) |
 | `max_slots` | int | NN | `2` | 2–10 |
 | `status` | enum `EventStatus` | NN | `open` | Машина станів у [technical-analysis.md](../technical-analysis.md#22-івент) |
-| `is_official` 🆕 | bool | NN | `false` | Teamate Night; ставить лише модератор/seed (US-05) |
+| `is_official` | bool | NN | `false` | Teamate Night (US-05). Ставить лише seed: 2 вечори від модераторки з команди; `POST /events` це поле ігнорує |
 | `started_at` | timestamptz | | `null` | Момент «Старт» (КТ6) |
 | `finished_at` | timestamptz | | `null` | «Завершити» або `started_at + 3 год` (КТ6) |
 | `counted_at` | timestamptz | | `null` | Гру зараховано (≥ 15 хв і ≥ 2 підтвердження). Від нього відлік 24 год (BR-12) (КТ6) |
