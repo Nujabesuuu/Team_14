@@ -135,7 +135,8 @@ async def list_events(
     for finished in await _settle_auto_finish(session, list((await session.scalars(overdue)).all())):
         await broadcast(session, finished)
 
-    q = select(Event).order_by(desc(Event.created_at))
+    # The feed reads like a schedule (nearest first); "mine" is a history, so the latest comes first.
+    q = select(Event).order_by(desc(Event.starts_at) if mine else Event.starts_at)
     if game_id:
         q = q.where(Event.game_id == game_id)
     if kind:
@@ -147,11 +148,14 @@ async def list_events(
     events = (await session.scalars(q)).all()
 
     hidden = await blocked_ids(session, viewer.id)
+    now = utcnow()
     out = []
     for e in events:
         if mine and viewer.id not in e.participant_ids:
             continue
         if e.host_id in hidden:
+            continue
+        if not mine and status is None and not rules.in_feed(e.status, e.starts_at, now):
             continue
         if not rules.event_visible(e.kind, viewer.profile.modes, viewer.age):
             continue

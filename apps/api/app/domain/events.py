@@ -82,6 +82,16 @@ def slots_for(kind: EventKind, requested: int) -> int:
     return 2 if kind == EventKind.game_date else max(2, min(requested, 10))
 
 
+def in_feed(status: EventStatus, starts_at: datetime, now: datetime) -> bool:
+    """US-05 / G-09: today's and later games that can still be joined, plus games being played right now.
+    "Today" starts at midnight UTC, like every other "day" on the server for now (G-13)."""
+    if status == EventStatus.in_progress:
+        return True
+    if status not in (EventStatus.open, EventStatus.full):
+        return False
+    return starts_at >= now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def starts_in_past(starts_at: datetime, now: datetime) -> bool:
     return starts_at < now
 

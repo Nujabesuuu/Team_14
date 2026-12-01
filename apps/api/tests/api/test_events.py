@@ -86,3 +86,45 @@ async def test_game_date_rules(client, make_user):
         },
     )
     assert r.status_code == 422 and r.json()["code"] == "GAME_DATE_REQUIRES_DATING_MODE"
+
+
+async def test_feed_shows_today_first_then_later_and_no_past_days(client, make_user):
+    """US-05: «Спершу показано івенти на сьогодні, далі найближчі. Минулі івенти не показуються.» (G-09)"""
+    from datetime import UTC, datetime, timedelta
+
+    games = await seed_games()
+    _, host_h = await make_user()
+    _, viewer_h = await make_user()
+    late = await create_event(client, host_h, games["valorant"], title="In three days")
+    soon = await create_event(client, host_h, games["valorant"], title="Tonight")
+    stale = await create_event(client, host_h, games["valorant"], title="Yesterday, nobody came")
+    now = datetime.now(UTC)
+    await _set_start(late["id"], now + timedelta(days=3))
+    await _set_start(soon["id"], now + timedelta(hours=1))
+    await _set_start(stale["id"], now - timedelta(days=1, hours=1))
+
+    titles = [e["title"] for e in (await client.get("/events", headers=viewer_h)).json()]
+    assert titles == ["Tonight", "In three days"]
+    # The host still finds the stale one among their own events.
+    assert "Yesterday, nobody came" in [
+        e["title"] for e in (await client.get("/events?mine=true", headers=host_h)).json()
+    ]
+
+
+async def _set_start(event_id: str, starts_at) -> None:
+    import uuid
+
+    from sqlalchemy import update
+
+    from app.core.db import SessionLocal
+    from app.models import Event
+
+    async with SessionLocal() as s:
+        await s.execute(update(Event).where(Event.id == uuid.UUID(event_id)).values(starts_at=starts_at))
+        await s.commit()
+
+
+async def test_a_new_profile_wears_the_duelist_mask(client, make_user):
+    """BR-04: «маска за замовчуванням duelist» (G-02)."""
+    _, h = await make_user()
+    assert (await client.get("/me", headers=h)).json()["profile"]["avatar_key"] == "duelist"

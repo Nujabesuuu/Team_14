@@ -65,7 +65,7 @@ erDiagram
 |---|---|---|---|---|
 | `user_id` | uuid | PK, FK → `users.id` ON DELETE CASCADE | | |
 | `bio` | text | NN | `''` | ≤ 300 символів (валідація схеми) |
-| `avatar_key` | enum `AvatarKey` | NN | `operator` → 🆕 `duelist` | Маска героя (US-18, прогалина G-02) |
+| `avatar_key` | enum `AvatarKey` | NN | `duelist` | Маска героя (US-18) |
 | `accent_color` | varchar(7) | NN | `#E60012` | `#RRGGBB` |
 | `photo_url` | varchar(512) | | `null` | ✅ зараз публічний URL. 🆕 замінюється на `photo_key` ([ADR-0010](../adr/0010-private-photo-storage.md)) |
 | `photo_key` 🆕 | varchar(64) | | `null` | Ім'я файлу в приватному сховищі; розмиті копії мають суфікси `_s1`, `_s2` |

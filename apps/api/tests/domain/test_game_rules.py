@@ -107,3 +107,20 @@ def test_who_leaves_a_shared_upcoming_event_after_a_block():
     # The host cannot be taken out of their own event, so the person who blocked them steps out instead.
     assert d.leaves_after_block(host_id=blocked, blocker_id=blocker, blocked_id=blocked) == blocker
     assert d.leaves_after_block(host_id=blocker, blocker_id=blocker, blocked_id=blocked) == blocked
+
+
+# --- G-09 / US-05: what the default feed shows ---
+
+
+def test_feed_keeps_today_and_later_and_drops_earlier_days():
+    now = datetime(2026, 10, 30, 21, 0, tzinfo=UTC)
+    today_morning = datetime(2026, 10, 30, 9, 0, tzinfo=UTC)
+    yesterday_late = datetime(2026, 10, 29, 23, 59, tzinfo=UTC)
+    tomorrow = now + timedelta(days=1)
+    assert d.in_feed(EventStatus.open, today_morning, now) is True
+    assert d.in_feed(EventStatus.full, tomorrow, now) is True
+    assert d.in_feed(EventStatus.open, yesterday_late, now) is False
+    # A game that is being played right now stays visible whenever it started.
+    assert d.in_feed(EventStatus.in_progress, yesterday_late, now) is True
+    for gone in (EventStatus.finished, EventStatus.cancelled):
+        assert d.in_feed(gone, tomorrow, now) is False
