@@ -1,7 +1,8 @@
 # Фінальний захист: план виступу
 
 > Передзахист (Feature Freeze) і план 10-хвилинного виступу перед гостями з ІТ-індустрії.
-> Стан коду: `main` після [PR #4](https://github.com/Nujabesuuu/Team_14/pull/4), CI зелений. Повна таблиця історій: [README → Стан MVP](../README.md#стан-mvp-на-code-freeze).
+> Стан коду: `main` після [PR #4](https://github.com/Nujabesuuu/Team_14/pull/4), CI зелений.
+> Слайди (13, з нотатками доповідача для кожного): https://claude.ai/artifact/XzEek932EN5TCoSEjDW9xQ — приватні, команді відкрити через меню Share. Повна таблиця історій: [README → Стан MVP](../README.md#стан-mvp-на-code-freeze).
 
 ## 1. Feature Freeze: що в `main`
 
