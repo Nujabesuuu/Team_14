@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Enum, ForeignKey, Integer, String, Uuid
+from sqlalchemy import Boolean, Enum, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -19,6 +19,8 @@ class Event(UuidPk, Timestamped, Base):
     starts_at: Mapped[datetime] = mapped_column(UtcDateTime, nullable=False)
     max_slots: Mapped[int] = mapped_column(Integer, default=2, nullable=False)
     status: Mapped[EventStatus] = mapped_column(Enum(EventStatus), default=EventStatus.open, nullable=False)
+    # US-05: a Teamate Night hosted by the team. Only the seed sets it; no endpoint does (EventCreate has no field).
+    is_official: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     # US-07: "counted" is not a status but a filled `counted_at`, so the status enum and the client stay as they were.
     started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)

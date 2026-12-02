@@ -33,3 +33,5 @@ class MatchOut(BaseModel):
     compatibility: int
     last_message: MessageOut | None = None
     created_at: datetime
+    # US-15: a ready first line about the game they share; null as soon as either of them has written.
+    opener_hint: str | None = None

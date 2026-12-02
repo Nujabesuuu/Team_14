@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '@/api/client'
 import type { ReportContext } from '@/api/types'
 import { Chip } from '@/design-system/Chip'
+import { Panel } from '@/design-system/Panel'
 import { PhantomButton } from '@/design-system/PhantomButton'
 import { MessageBubble } from '@/features/chat/MessageBubble'
 import { RevealControls } from '@/features/matches/RevealControls'
@@ -60,6 +61,11 @@ export function Chat() {
     stickToBottom.current = true
     void send(conversationId, draft)
     setDraft('')
+  }
+
+  const sendHint = (hint: string) => {
+    stickToBottom.current = true
+    void send(conversationId, hint)
   }
 
   const block = async () => {
@@ -137,9 +143,24 @@ export function Chat() {
             <div className="display skew" style={{ fontSize: 30, color: 'var(--ash-2)' }}>
               Say the first thing
             </div>
-            <p className="muted" style={{ fontSize: 14 }}>
-              You already played together. The awkward part is over.
-            </p>
+            {match.opener_hint ? (
+              // US-15: the empty chat is the moment a shy player freezes, so offer a line they can send as is.
+              <div style={{ display: 'grid', gap: 14, justifyItems: 'center', marginTop: 16 }}>
+                <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+                  Not sure how to start? Try this:
+                </p>
+                <Panel tone="paper" style={{ maxWidth: 300 }}>
+                  <p data-testid="opener-hint" style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>
+                    {match.opener_hint}
+                  </p>
+                </Panel>
+                <PhantomButton onClick={() => sendHint(match.opener_hint!)}>Send this</PhantomButton>
+              </div>
+            ) : (
+              <p className="muted" style={{ fontSize: 14 }}>
+                You already played together. The awkward part is over.
+              </p>
+            )}
           </div>
         )}
         {messages.map((m, i) => {

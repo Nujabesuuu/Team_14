@@ -32,7 +32,7 @@
 { "id": "uuid", "host": PublicUser, "game": Game, "kind": "squad", "title": "Duo to Diamond tonight",
   "starts_at": "…", "max_slots": 2, "status": "open", "participants": [PublicUser],
   "is_host": true, "is_participant": true, "created_at": "…",
-  "is_official": false,           // 🆕 Teamate Night
+  "is_official": false,           // Teamate Night (US-05)
   "started_at": null, "finished_at": null, "counted_at": null,   // ✅ КТ6 (US-07)
   "confirmations": 0, "confirmed_by_me": false,                 // ✅ КТ6
   "feedback_closes_at": null }                                  // ✅ КТ6: counted_at + 24 год
@@ -42,7 +42,7 @@
   "reveal": { "my_stage": 1, "their_stage": 1, "my_consent": false, "their_consent": false,
               "early_request_from_me": false, "early_request_from_them": false },
   "compatibility": 41, "last_message": Message | null, "created_at": "…",
-  "opener_hint": "You just played Overcooked 2 together. Rematch?" }   // 🆕 null після першого повідомлення
+  "opener_hint": "You just played Overcooked 2 together. Rematch?" }   // null після першого повідомлення (US-15)
 ```
 
 ---
@@ -88,7 +88,7 @@
 
 | Метод | Шлях | Параметри | Успіх | Помилки | Статус |
 |---|---|---|---|---|---|
-| GET | `/events` | `game_id?`, `kind?`, `status?`, `mine?=true` | `200 [Event]`: спершу сьогоднішні, далі найближчі; без минулих; без івентів людей, з якими є блокування; Game Date лише для 18+ з «Побаченням». 🆕 `is_official` івенти позначені | | ✅ |
+| GET | `/events` | `game_id?`, `kind?`, `status?`, `mine?=true` | `200 [Event]`: за замовчуванням сьогоднішні й пізніші `open`/`full` плюс `in_progress`, найближчі зверху; з `mine=true` — усі мої, останні зверху; без івентів людей, з якими є блокування; Game Date лише для 18+ з «Побаченням». `is_official = true` — Teamate Night, офіційний вечір команди (ставить лише seed, ендпоінта для цього немає) | | ✅ |
 | GET | `/events/{id}` | — | `200 Event` | `404 EVENT_NOT_FOUND` | ✅ |
 
 ### US-19 · Створити івент
@@ -101,7 +101,7 @@
 
 | Метод | Шлях | Успіх | Помилки | Статус |
 |---|---|---|---|---|
-| POST | `/events/{id}/join` | `200 Event`; учасникам надсилається WS `event.updated` | `409 EVENT_FULL`, `409 EVENT_NOT_OPEN`, `409 ALREADY_JOINED`, `403 EVENT_NOT_VISIBLE` — і коли івент не для цієї людини, і коли між нею та хостом є блокування: заблокований не має дізнатися причину (NEVER-05, виправлено на КТ6), `404 EVENT_NOT_FOUND` | ✅ |
+| POST | `/events/{id}/join` | `200 Event`; учасникам надсилається WS `event.updated` | `409 EVENT_FULL`, `409 EVENT_NOT_OPEN`, `409 ALREADY_JOINED`, `403 EVENT_NOT_VISIBLE` — і коли івент не для цієї людини, і коли між нею та **будь-ким із записаних** (не лише хостом) є блокування в будь-який бік: заблокований не має дізнатися причину (NEVER-05) | ✅ |
 | POST | `/events/{id}/leave` | `200 Event` | `409 HOST_CANNOT_LEAVE`, `409 EVENT_STARTED`, `409 NOT_PARTICIPANT` | ✅ |
 
 ## Крок 3. Грає разом
@@ -119,7 +119,9 @@
 
 | Метод | Шлях | Тіло | Успіх | Помилки | Статус |
 |---|---|---|---|---|---|
-| POST | `/blocks` | `{user_id}` | `204`; 🆕 якщо обоє записані на майбутній івент — заблокованого виписують | `422 CANNOT_BLOCK_SELF`. Повторне блокування ідемпотентне — теж `204` | ✅ |
+| POST | `/blocks` | `{user_id}` | `204`. Якщо обоє записані на той самий івент, що ще не почався, одного з них виписують (див. нижче); іншим учасникам — WS `event.updated` | `422 CANNOT_BLOCK_SELF`. Повторне блокування ідемпотентне — теж `204` | ✅ |
+
+Хто виходить зі спільного майбутнього івенту (BR-22): **заблокований**. Якщо заблокований — хост цього івенту, хоста виписати не можна, тож виходить той, хто заблокував: він сам вирішив не перетинатися з цією людиною. Івенти, що вже почались або завершились, не змінюються: це історія гри і доказ для скарги.
 
 ### US-09 · Поскаржитись
 
@@ -195,7 +197,7 @@
 |---|---|---|---|---|---|
 | GET | `/conversations/{id}/messages` | `before?: datetime`, `limit? (1–100, за замовчуванням 50)` | `200 [Message]` хронологічно; `Message = {id, conversation_id, sender_id, body, created_at}` | `403 NOT_YOUR_CONVERSATION`, `403 BLOCKED`, `404 CONVERSATION_NOT_FOUND` | ✅ |
 | POST | `/conversations/{id}/messages` | `{body}` (1–2000 після обрізання) | `201 Message`; обом WS `message.new`. Основний шлях — WS `message.send`, це HTTP-фолбек | `422 EMPTY_MESSAGE`, `422 MESSAGE_TOO_LONG`, `403 BLOCKED` | ✅ |
-| — | `Match.opener_hint` | — | Рядок з назвою спільної гри (`post_game`) або спільної улюбленої гри з ДНК (`mutual_like`); `null` після першого повідомлення | | 🆕 |
+| — | `Match.opener_hint` | — | Рядок з назвою гри з останньої **зарахованої** спільної гри пари; якщо такої немає — спільна улюблена гра з ДНК (за алфавітом, щоб обоє бачили однакову); якщо й такої немає — загальна фраза. `null`, щойно в розмові є хоч одне повідомлення. Приходить у `GET /matches`, `GET /matches/{id}` і WS `match.new` | | ✅ |
 
 ## Крок 6. Показує фото
 
@@ -253,7 +255,7 @@
 | US-18 | `PUT /me {avatar_key}` | ✅, ✏️ default `duelist` |
 | US-03 | `PUT /me {modes}` | ✅ |
 | US-04 | `POST /me/photo`, `GET /photos/{user_id}` | ✏️ 🆕 |
-| US-05 | `GET /events`, `GET /events/{id}` | ✅, 🆕 `is_official` |
+| US-05 | `GET /events`, `GET /events/{id}` | ✅ |
 | US-06 | `POST /events/{id}/join`, `/leave` | ✅ |
 | US-19 | `POST /events` | ✅, `STARTS_IN_PAST` (КТ6) |
 | US-07 | `/start`, `/finish`, `/cancel`, `POST /events/{id}/confirm` | ✅ (КТ6) |
@@ -264,6 +266,6 @@
 | US-12 | `POST /events/{id}/feedback` → `match.new`, `GET /matches` | ✅ |
 | US-13 | `GET /discover`, `POST /swipes` | ✅, ✏️ без фото |
 | US-14 | `GET`/`POST /conversations/{id}/messages`, WS `message.send` | ✅ |
-| US-15 | `Match.opener_hint` | 🆕 |
+| US-15 | `Match.opener_hint` | ✅ |
 | US-16 | `GET /photos/{user_id}`, WS `reveal.updated` | 🆕 |
 | US-17 | `POST /matches/{id}/reveal/consent` | ✅ |

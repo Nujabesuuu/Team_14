@@ -8,7 +8,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import ApiError
 from app.domain import reveal as reveal_rules
 from app.domain.compatibility import score
-from app.models import Conversation, Match, MatchSource, Message, PhotoReveal, User, canonical_pair
+from app.domain.opener import opener_hint
+from app.models import (
+    Conversation,
+    Event,
+    EventParticipant,
+    Match,
+    MatchSource,
+    Message,
+    PhotoReveal,
+    User,
+    canonical_pair,
+)
 from app.schemas.common import PublicUser
 from app.schemas.match import MatchOut, MessageOut, RevealState
 from app.services.profile import dna_of
@@ -85,6 +96,29 @@ def _other(match: Match, viewer_id: uuid.UUID) -> User:
     return match.user_b if viewer_id == match.user_a_id else match.user_a
 
 
+async def _last_game_together(session: AsyncSession, a: uuid.UUID, b: uuid.UUID) -> str | None:
+    """Name of the game in the latest *counted* event both took part in (US-07): the shared memory for US-15."""
+    other = select(EventParticipant.event_id).where(EventParticipant.user_id == b)
+    event = await session.scalar(
+        select(Event)
+        .join(EventParticipant, EventParticipant.event_id == Event.id)
+        .where(EventParticipant.user_id == a, Event.id.in_(other), Event.counted_at.is_not(None))
+        .order_by(desc(Event.counted_at))
+        .limit(1)
+    )
+    return event.game.name if event else None
+
+
+async def _opener(session: AsyncSession, match: Match, viewer: User, other: User, has_messages: bool) -> str | None:
+    if has_messages:
+        return None
+    mine = {pg.game.name for pg in viewer.profile.games}
+    theirs = {pg.game.name for pg in other.profile.games}
+    return opener_hint(
+        match.source, played=await _last_game_together(session, viewer.id, other.id), shared_favourites=mine & theirs
+    )
+
+
 async def match_out(session: AsyncSession, match: Match, viewer: User) -> MatchOut:
     other = _other(match, viewer.id)
     msg = await last_message(session, match.conversation.id)
@@ -97,6 +131,7 @@ async def match_out(session: AsyncSession, match: Match, viewer: User) -> MatchO
         compatibility=score(dna_of(viewer.profile), dna_of(other.profile)),
         last_message=MessageOut.model_validate(msg, from_attributes=True) if msg else None,
         created_at=match.created_at,
+        opener_hint=await _opener(session, match, viewer, other, has_messages=msg is not None),
     )
 
 

@@ -135,7 +135,8 @@ async def list_events(
     for finished in await _settle_auto_finish(session, list((await session.scalars(overdue)).all())):
         await broadcast(session, finished)
 
-    q = select(Event).order_by(desc(Event.created_at))
+    # The feed reads like a schedule (nearest first); "mine" is a history, so the latest comes first.
+    q = select(Event).order_by(desc(Event.starts_at) if mine else Event.starts_at)
     if game_id:
         q = q.where(Event.game_id == game_id)
     if kind:
@@ -147,11 +148,14 @@ async def list_events(
     events = (await session.scalars(q)).all()
 
     hidden = await blocked_ids(session, viewer.id)
+    now = utcnow()
     out = []
     for e in events:
         if mine and viewer.id not in e.participant_ids:
             continue
         if e.host_id in hidden:
+            continue
+        if not mine and status is None and not rules.in_feed(e.status, e.starts_at, now):
             continue
         if not rules.event_visible(e.kind, viewer.profile.modes, viewer.age):
             continue
@@ -162,9 +166,9 @@ async def list_events(
 async def join_event(session: AsyncSession, event: Event, user: User) -> Event:
     # A block gives the very same answer as an event the person simply may not see (NEVER-05): a distinct code
     # would tell the blocked person that they were blocked.
-    if not rules.event_visible(event.kind, user.profile.modes, user.age) or event.host_id in await blocked_ids(
-        session, user.id
-    ):
+    # Anyone already in the lobby counts, not only the host: a block keeps two people out of the same game.
+    blocked_here = await blocked_ids(session, user.id) & set(event.participant_ids)
+    if not rules.event_visible(event.kind, user.profile.modes, user.age) or blocked_here:
         raise ApiError(403, "EVENT_NOT_VISIBLE", "This event is not available to you")
     error = rules.can_join(event.status, len(event.participants), event.max_slots, user.id in event.participant_ids)
     if error:
@@ -174,6 +178,27 @@ async def join_event(session: AsyncSession, event: Event, user: User) -> Event:
     await session.commit()
     await broadcast(session, event)
     return event
+
+
+async def separate_after_block(session: AsyncSession, blocker_id: uuid.UUID, blocked_id: uuid.UUID) -> list[Event]:
+    """BR-22: take one of the two out of every not-yet-started event they both joined. Commits; returns the events
+    that changed so the caller can tell the lobby. Running and finished games stay as they were (history)."""
+    shared = (
+        await session.scalars(
+            select(Event).where(
+                Event.status.in_([EventStatus.open, EventStatus.full]),
+                Event.participants.any(user_id=blocker_id),
+                Event.participants.any(user_id=blocked_id),
+            )
+        )
+    ).all()
+    for event in shared:
+        leaving = rules.leaves_after_block(host_id=event.host_id, blocker_id=blocker_id, blocked_id=blocked_id)
+        event.participants = [p for p in event.participants if p.user_id != leaving]
+        event.status = rules.next_status_after_join(len(event.participants), event.max_slots)
+    if shared:
+        await session.commit()
+    return list(shared)
 
 
 async def leave_event(session: AsyncSession, event: Event, user: User) -> Event:

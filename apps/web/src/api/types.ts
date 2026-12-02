@@ -111,6 +111,8 @@ export interface Event {
   starts_at: string
   max_slots: number
   status: EventStatus
+  /** US-05: a Teamate Night hosted by the team. */
+  is_official: boolean
   participants: PublicUser[]
   is_host: boolean
   is_participant: boolean
@@ -172,6 +174,8 @@ export interface Match {
   compatibility: number
   last_message: Message | null
   created_at: string
+  /** US-15: a ready first line about the game they share; null once either of them has written. */
+  opener_hint: string | null
 }
 
 export interface DiscoverCard {

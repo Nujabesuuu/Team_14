@@ -65,7 +65,7 @@ erDiagram
 |---|---|---|---|---|
 | `user_id` | uuid | PK, FK → `users.id` ON DELETE CASCADE | | |
 | `bio` | text | NN | `''` | ≤ 300 символів (валідація схеми) |
-| `avatar_key` | enum `AvatarKey` | NN | `operator` → 🆕 `duelist` | Маска героя (US-18, прогалина G-02) |
+| `avatar_key` | enum `AvatarKey` | NN | `duelist` | Маска героя (US-18) |
 | `accent_color` | varchar(7) | NN | `#E60012` | `#RRGGBB` |
 | `photo_url` | varchar(512) | | `null` | ✅ зараз публічний URL. 🆕 замінюється на `photo_key` ([ADR-0010](../adr/0010-private-photo-storage.md)) |
 | `photo_key` 🆕 | varchar(64) | | `null` | Ім'я файлу в приватному сховищі; розмиті копії мають суфікси `_s1`, `_s2` |
@@ -109,7 +109,7 @@ erDiagram
 | `starts_at` | timestamptz | NN | | Не в минулому на момент створення (G-07, КТ6) |
 | `max_slots` | int | NN | `2` | 2–10 |
 | `status` | enum `EventStatus` | NN | `open` | Машина станів у [technical-analysis.md](../technical-analysis.md#22-івент) |
-| `is_official` 🆕 | bool | NN | `false` | Teamate Night; ставить лише модератор/seed (US-05) |
+| `is_official` | bool | NN | `false` | Teamate Night (US-05). Ставить лише seed: 2 вечори від модераторки з команди; `POST /events` це поле ігнорує |
 | `started_at` | timestamptz | | `null` | Момент «Старт» (КТ6) |
 | `finished_at` | timestamptz | | `null` | «Завершити» або `started_at + 3 год` (КТ6) |
 | `counted_at` | timestamptz | | `null` | Гру зараховано (≥ 15 хв і ≥ 2 підтвердження). Від нього відлік 24 год (BR-12) (КТ6) |

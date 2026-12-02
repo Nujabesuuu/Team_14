@@ -26,6 +26,7 @@ class EventOut(BaseModel):
     starts_at: datetime
     max_slots: int
     status: EventStatus
+    is_official: bool
     participants: list[PublicUser]
     is_host: bool
     is_participant: bool
@@ -48,6 +49,7 @@ class EventOut(BaseModel):
             starts_at=event.starts_at,
             max_slots=event.max_slots,
             status=event.status,
+            is_official=event.is_official,
             participants=[PublicUser.from_user(p.user) for p in event.participants],
             is_host=event.host_id == viewer_id,
             is_participant=viewer_id in event.participant_ids,

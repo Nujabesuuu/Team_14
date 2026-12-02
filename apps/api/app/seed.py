@@ -342,6 +342,26 @@ async def seed() -> None:
             e.participants.append(EventParticipant(user_id=users[host_idx].id))
             s.add(e)
 
+        # US-05: Teamate Nights, the team's own evenings twice a week, so the feed is never empty on the persona's
+        # Friday 21:00 (decision 3 after KT2). Hosted by the moderator account, i.e. by a team member.
+        first_night = now.replace(hour=18, minute=0, second=0, microsecond=0)  # 20:00 in Kyiv
+        if first_night <= now:
+            first_night += timedelta(days=1)
+        for days, slug, title in (
+            (0, "overcooked-2", "Teamate Night · Overcooked 2"),
+            (3, "among-us", "Teamate Night · Among Us"),
+        ):
+            night = Event(
+                host_id=moderator.id,
+                game_id=games[slug].id,
+                title=title,
+                starts_at=first_night + timedelta(days=days),
+                max_slots=8,
+                is_official=True,
+            )
+            night.participants.append(EventParticipant(user_id=moderator.id))
+            s.add(night)
+
         # US-07 demo: one game is live (started 40 min ago, so it counts once both confirm), one counted game still has
         # "Play again?" open, one was too short to count, and yesterday's game is past its 24 hours and led to a match.
         def played(host, others, slug, title, started_ago, minutes, *, counted=True, status=EventStatus.finished):
@@ -408,7 +428,7 @@ async def seed() -> None:
             await ensure_guide_match(s, u)
         print(
             f"Seeded {len(USERS)} users + guide + moderator {MODERATOR_EMAIL} (password: {PASSWORD}), "
-            f"{len(GAMES)} games, {len(open_events) + 4} events."
+            f"{len(GAMES)} games, {len(open_events) + 4} events and 2 Teamate Nights."
         )
 
 
