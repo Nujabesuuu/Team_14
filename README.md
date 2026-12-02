@@ -132,7 +132,7 @@ npm run dev                                       # http://localhost:5173
 Усі автоматичні перевірки (як у CI) однією командою з кореня репозиторію:
 
 ```bash
-python test.py            # ruff + pytest (API, 211 тестів) і tsc + oxlint + vitest (web, 47 тестів)
+python test.py            # ruff + pytest (API, 232 тести) і tsc + oxlint + vitest (web, 52 тести)
 python test.py --api      # лише бекенд
 python test.py --web      # лише клієнт
 ```
